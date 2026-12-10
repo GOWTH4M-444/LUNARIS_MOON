@@ -1,0 +1,31 @@
+# Local environment & session files (never commit machine-specific paths)
+.Renviron
+.RData
+.Rhistory
+.Rproj.user/
+*.Rproj
+
+# Large binary planetary archives (>10 MB / >100 MB GitHub limit)
+# Reproduce every file verbatim via: python scripts/fetch_data.py
+data/lola/*.TIF
+data/lola/*.tif
+data/mazarico/*.TIF
+data/mazarico/*.tif
+data/spice/*.bsp
+data/spice/*.bpc
+data/spice/*.tf
+data/spice/*.tpc
+data/spice/*.tls
+data/usgs/*.zip
+data/usgs/*/
+!data/compressed/
+!data/SOURCES.md
+!data/usgs/Publication_Data_Release_LGRS3.xml
+
+# OS / Python / IDE caches
+__pycache__/
+*.pyc
+.venv/
+*.log
+.DS_Store
+Thumbs.db

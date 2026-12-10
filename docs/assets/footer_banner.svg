@@ -1,0 +1,7 @@
+<svg width="1200" height="72" viewBox="0 0 1200 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="1198" height="70" rx="14" fill="#faf7f0" stroke="#e4dccb" stroke-width="1.5"/>
+  <text x="28" y="32" font-family="Georgia, 'Times New Roman', serif" font-size="18" font-weight="700" fill="#171513">LUNARIS<tspan fill="#d95204">.</tspan> <tspan font-family="-apple-system, sans-serif" font-size="12" font-weight="500" fill="#534d45">  ·  Planetary Terrain &amp; Ephemeris Mission Studio</tspan></text>
+  <text x="28" y="52" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#82796e">Ephemeris JPL DE421 (IAU 2015 max delta 0.003°)  ·  LOLA 80 m &amp; Mazarico 120 m (NASA GSFC PGDA)  ·  USGS Artemis III</text>
+  <rect x="1030" y="19" width="142" height="34" rx="17" fill="#d95204" fill-opacity="0.12" stroke="#d95204" stroke-opacity="0.35"/>
+  <text x="1101" y="40" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" fill="#d95204">MIT · R + THREE.JS</text>
+</svg>

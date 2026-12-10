@@ -1,0 +1,113 @@
+<svg width="1200" height="330" viewBox="0 0 1200 330" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgCard" x1="0" y1="0" x2="1200" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fffdf9"/>
+      <stop offset="55%" stop-color="#f7f2e7"/>
+      <stop offset="100%" stop-color="#ede4d2"/>
+    </linearGradient>
+    <radialGradient id="cosmicGlow" cx="76%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#2c241f"/>
+      <stop offset="70%" stop-color="#1a1613"/>
+      <stop offset="100%" stop-color="#110e0c"/>
+    </radialGradient>
+    <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#f97316" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="meteorGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d95204" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#d95204" stop-opacity="0.88"/>
+    </linearGradient>
+    <clipPath id="stageClip"><rect x="705" y="34" width="460" height="262" rx="18"/></clipPath>
+    <clipPath id="moonHalf"><circle cx="935" cy="158" r="76"/></clipPath>
+  </defs>
+
+  <!-- Card frame matching LUNARIS Overview aesthetic -->
+  <rect x="2" y="2" width="1196" height="326" rx="22" fill="url(#bgCard)" stroke="#e4dccb" stroke-width="2"/>
+
+  <!-- Shooting stars & ambient stardust -->
+  <line x1="650" y1="18" x2="548" y2="96" stroke="url(#meteorGrad)" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="548" cy="96" r="2.8" fill="#d95204"/>
+  <line x1="180" y1="24" x2="108" y2="80" stroke="url(#meteorGrad)" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="108" cy="80" r="2" fill="#d95204"/>
+  <circle cx="62" cy="48" r="1.5" fill="#d97706" fill-opacity="0.5"/>
+  <circle cx="668" cy="272" r="1.6" fill="#534d45" fill-opacity="0.45"/>
+  <circle cx="490" cy="296" r="1.3" fill="#d95204" fill-opacity="0.45"/>
+
+  <!-- Brand & Eyebrow -->
+  <text x="48" y="64" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700" letter-spacing="2" fill="#171513">LUNARIS<tspan fill="#d95204">.</tspan></text>
+  <rect x="172" y="47" width="1" height="18" fill="#d6cbb8"/>
+  <text x="188" y="61" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#534d45">South-Pole Terrain &amp; DE421 Ephemeris Studio</text>
+
+  <rect x="48" y="84" width="376" height="24" rx="12" fill="#d95204" fill-opacity="0.11"/>
+  <text x="64" y="100" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#d95204">LOLA 80 M  ·  MAZARICO 120 M  ·  SPICE DE421  ·  2x48 ML</text>
+
+  <!-- Editorial Headline -->
+  <text x="48" y="156" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700" fill="#171513">Charting <tspan font-style="italic" fill="#d95204">sunlit sanctuaries</tspan></text>
+  <text x="48" y="202" font-family="Georgia, 'Times New Roman', serif" font-size="40" font-weight="700" fill="#171513">above the lunar south pole.</text>
+
+  <text x="48" y="236" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" fill="#534d45">Scientific R Shiny + Three.js landing-site evaluation separating immutable</text>
+  <text x="48" y="256" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" fill="#534d45">terrain suitability (0–100) from hourly SPICE power &amp; radio visibility windows.</text>
+
+  <!-- KPI Metrics Pills -->
+  <rect x="48" y="274" width="136" height="32" rx="9" fill="#ffffff" stroke="#e4dccb"/>
+  <text x="62" y="294" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#171513">11 <tspan font-weight="500" fill="#82796e">Sanctuaries</tspan></text>
+
+  <rect x="194" y="274" width="142" height="32" rx="9" fill="#ffffff" stroke="#e4dccb"/>
+  <text x="208" y="294" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#171513">0.389° <tspan font-weight="500" fill="#82796e">Torch MAE</tspan></text>
+
+  <rect x="346" y="274" width="146" height="32" rx="9" fill="#ffffff" stroke="#e4dccb"/>
+  <text x="360" y="294" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#0d6e66">r = 0.996 <tspan font-weight="500" fill="#82796e">NASA Corr</tspan></text>
+
+  <rect x="502" y="274" width="136" height="32" rx="9" fill="#ffffff" stroke="#e4dccb"/>
+  <text x="516" y="294" font-family="'JetBrains Mono', monospace" font-size="11.5" font-weight="700" fill="#d95204">31 / 31 <tspan font-weight="500" fill="#82796e">Checks OK</tspan></text>
+
+  <!-- Right 3D Orbital Cosmic Stage -->
+  <g clip-path="url(#stageClip)">
+    <rect x="705" y="34" width="460" height="262" rx="18" fill="url(#cosmicGlow)"/>
+    <circle cx="755" cy="70" r="1.2" fill="#fde68a" fill-opacity="0.7"/>
+    <circle cx="810" cy="115" r="1.1" fill="#ffffff" fill-opacity="0.45"/>
+    <circle cx="1040" cy="64" r="1.4" fill="#fde68a" fill-opacity="0.65"/>
+    <circle cx="1115" cy="215" r="1.2" fill="#ffffff" fill-opacity="0.5"/>
+
+    <!-- Elliptical solar & earth tracks -->
+    <ellipse cx="935" cy="214" rx="168" ry="22" fill="none" stroke="#f97316" stroke-opacity="0.30" stroke-width="1.2"/>
+    <ellipse cx="1090" cy="118" rx="34" ry="20" fill="none" stroke="#2dd4bf" stroke-opacity="0.38" stroke-width="1.2"/>
+
+    <!-- Sun + Corona -->
+    <circle cx="776" cy="216" r="40" fill="url(#sunHalo)"/>
+    <circle cx="776" cy="216" r="16" fill="#fb923c"/>
+    <line x1="792" y1="216" x2="935" y2="232" stroke="#fbbf24" stroke-opacity="0.78" stroke-width="1.4" stroke-dasharray="5 4"/>
+
+    <!-- Center Moon + South Pole Collar -->
+    <circle cx="935" cy="158" r="76" fill="#26221e"/>
+    <g clip-path="url(#moonHalf)">
+      <ellipse cx="904" cy="158" rx="68" ry="80" fill="#9c958b" fill-opacity="0.48"/>
+      <circle cx="898" cy="130" r="14" fill="#57534e" fill-opacity="0.5"/>
+      <circle cx="918" cy="186" r="10" fill="#44403c" fill-opacity="0.45"/>
+      <circle cx="884" cy="176" r="18" fill="#d6d3cd" fill-opacity="0.28"/>
+    </g>
+    <circle cx="935" cy="158" r="76" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
+    <ellipse cx="935" cy="232" rx="22" ry="7" fill="none" stroke="#f97316" stroke-width="2.2"/>
+    <circle cx="938" cy="233" r="3.2" fill="#fef3c7"/>
+
+    <!-- Textured Earth + Teal RF Beam -->
+    <circle cx="1090" cy="118" r="24" fill="#0284c7"/>
+    <path d="M1076 110 C1084 102, 1098 106, 1104 114 C1094 120, 1082 122, 1076 110 Z" fill="#86efac" fill-opacity="0.68"/>
+    <circle cx="1090" cy="118" r="24" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
+    <line x1="1072" y1="132" x2="938" y2="233" stroke="#2dd4bf" stroke-opacity="0.82" stroke-width="1.5"/>
+
+    <!-- Corner HUD tag -->
+    <rect x="719" y="48" width="222" height="22" rx="11" fill="rgba(20,18,16,0.72)" stroke="rgba(253,230,138,0.28)"/>
+    <text x="731" y="63" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="600" fill="#fde68a">3D GEOMETRY  ·  SUN–EARTH–MOON</text>
+
+    <rect x="719" y="258" width="432" height="26" rx="8" fill="rgba(20,18,16,0.72)" stroke="rgba(255,255,255,0.12)"/>
+    <circle cx="734" cy="271" r="3.5" fill="#fb923c"/>
+    <text x="743" y="274" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#e7e5e4">~1.5° Solar Graze</text>
+    <circle cx="868" cy="271" r="3.5" fill="#2dd4bf"/>
+    <text x="877" y="274" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#e7e5e4">Earth Libration RF Link</text>
+    <circle cx="1032" cy="271" r="3.5" fill="#fef3c7"/>
+    <text x="1041" y="274" font-family="'JetBrains Mono', monospace" font-size="9.5" fill="#e7e5e4">-80° to -90° S Cap</text>
+  </g>
+</svg>

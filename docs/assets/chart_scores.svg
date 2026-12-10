@@ -1,0 +1,58 @@
+<svg width="1100" height="320" viewBox="0 0 1100 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="1098" height="318" rx="18" fill="#fffdf9" stroke="#e4dccb" stroke-width="1.5"/>
+  <text x="28" y="34" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#82796e">ABSOLUTE LANDING SCORE BENCHMARK  ·  WEIGHTS (4, 3, 3)  ·  THETA_MAX = 8 DEG  ·  EXACT LOLA 80 M + MAZARICO 120 M</text>
+
+  <!-- Legend -->
+  <circle cx="748" cy="30" r="5" fill="#d95204"/>
+  <text x="760" y="34" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#534d45">Composite Score S (0–100)</text>
+  <rect x="920" y="24" width="12" height="12" rx="3" fill="#0d6e66"/>
+  <text x="938" y="34" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#534d45">Earth / Flatness Share</text>
+
+  <!-- Gridlines (x from 260 to 940 => scale 6.8 px per point) -->
+  <line x1="260" y1="54" x2="260" y2="278" stroke="#e4dccb"/>
+  <line x1="430" y1="54" x2="430" y2="278" stroke="#f0e8d8" stroke-dasharray="4 4"/>
+  <line x1="600" y1="54" x2="600" y2="278" stroke="#f0e8d8" stroke-dasharray="4 4"/>
+  <line x1="770" y1="54" x2="770" y2="278" stroke="#f0e8d8" stroke-dasharray="4 4"/>
+  <line x1="940" y1="54" x2="940" y2="278" stroke="#e4dccb"/>
+
+  <text x="260" y="298" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#82796e">0</text>
+  <text x="430" y="298" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#82796e">25</text>
+  <text x="600" y="298" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#82796e">50</text>
+  <text x="770" y="298" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#82796e">75</text>
+  <text x="940" y="298" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="10.5" fill="#82796e">100</text>
+
+  <!-- Row 1: Mons Mouton (83.85 => 570.18px) -->
+  <text x="28" y="80" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#171513">Mons Mouton</text>
+  <text x="28" y="95" font-family="'JetBrains Mono', monospace" font-size="10" fill="#82796e">84.38°S, 33.15°E · c1=100% c2=46% c3=100%</text>
+  <rect x="260" y="68" width="680" height="22" rx="7" fill="#f4efe4"/>
+  <rect x="260" y="68" width="570" height="22" rx="7" fill="#d95204"/>
+  <text x="955" y="84" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700" fill="#171513">83.9 <tspan font-size="10.5" fill="#15803d">(Rank #1)</tspan></text>
+
+  <!-- Row 2: Nobile Rim 2 (78 => 530px) -->
+  <text x="28" y="122" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#171513">Nobile Rim 2</text>
+  <text x="28" y="137" font-family="'JetBrains Mono', monospace" font-size="10" fill="#82796e">83.57°S · c1=100% c2=47% c3=78%</text>
+  <rect x="260" y="110" width="680" height="22" rx="7" fill="#f4efe4"/>
+  <rect x="260" y="110" width="530" height="22" rx="7" fill="#ea580c" fill-opacity="0.86"/>
+  <text x="955" y="126" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700" fill="#171513">78.0</text>
+
+  <!-- Row 3: Nobile Rim 1 (77 => 523px) -->
+  <text x="28" y="164" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#171513">Nobile Rim 1</text>
+  <text x="28" y="179" font-family="'JetBrains Mono', monospace" font-size="10" fill="#82796e">85.03°S, 37.14°E · c1=83% c2=47% c3=99%</text>
+  <rect x="260" y="152" width="680" height="22" rx="7" fill="#f4efe4"/>
+  <rect x="260" y="152" width="524" height="22" rx="7" fill="#0d6e66" fill-opacity="0.84"/>
+  <text x="955" y="168" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700" fill="#171513">77.0</text>
+
+  <!-- Row 4: Malapert Massif (75.0 => 510px) -->
+  <text x="28" y="206" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#171513">Malapert Massif</text>
+  <text x="28" y="221" font-family="'JetBrains Mono', monospace" font-size="10" fill="#82796e">86.00°S, 3.09°E · c1=78% c2=48% c3=97%</text>
+  <rect x="260" y="194" width="680" height="22" rx="7" fill="#f4efe4"/>
+  <rect x="260" y="194" width="510" height="22" rx="7" fill="#0d6e66" fill-opacity="0.72"/>
+  <text x="955" y="210" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700" fill="#171513">75.0</text>
+
+  <!-- Row 5: Mons Mouton Rim (73 => 496px) -->
+  <text x="28" y="248" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#171513">Mons Mouton Rim</text>
+  <text x="28" y="263" font-family="'JetBrains Mono', monospace" font-size="10" fill="#82796e">85.25°S · c1=82% c2=46% c3=89%</text>
+  <rect x="260" y="236" width="680" height="22" rx="7" fill="#f4efe4"/>
+  <rect x="260" y="236" width="496" height="22" rx="7" fill="#d97706" fill-opacity="0.82"/>
+  <text x="955" y="252" font-family="'JetBrains Mono', monospace" font-size="13" font-weight="700" fill="#171513">73.0</text>
+</svg>

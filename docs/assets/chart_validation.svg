@@ -1,0 +1,40 @@
+<svg width="1100" height="230" viewBox="0 0 1100 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="1098" height="228" rx="18" fill="#fffdf9" stroke="#e4dccb" stroke-width="1.5"/>
+  <text x="28" y="34" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#82796e">SCIENTIFIC INVARIANT &amp; ML SURROGATE VERIFICATION  ·  TESTS/VALIDATION.R (31 / 31 PASSED)</text>
+
+  <!-- Card 1 -->
+  <rect x="28" y="54" width="248" height="148" rx="14" fill="#faf7f0" stroke="#e4dccb"/>
+  <text x="46" y="78" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#82796e">IAU 2015 ROTATION MODEL</text>
+  <text x="46" y="118" font-family="Georgia, serif" font-size="34" font-weight="700" fill="#171513">0.0030°</text>
+  <text x="46" y="142" font-family="-apple-system, sans-serif" font-size="12" fill="#534d45">MOON_ME max error vs IAU 2015</text>
+  <text x="46" y="160" font-family="-apple-system, sans-serif" font-size="12" fill="#534d45">IAU_MOON R parity: 0.0000°</text>
+  <rect x="46" y="174" width="118" height="18" rx="9" fill="#15803d" fill-opacity="0.12"/>
+  <text x="58" y="186" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#15803d">LIMIT &lt;= 0.005° PASS</text>
+
+  <!-- Card 2 -->
+  <rect x="292" y="54" width="248" height="148" rx="14" fill="#faf7f0" stroke="#e4dccb"/>
+  <text x="310" y="78" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#82796e">DUAL-PATH LOS PARITY</text>
+  <text x="310" y="118" font-family="Georgia, serif" font-size="34" font-weight="700" fill="#171513">0.0072°</text>
+  <text x="310" y="142" font-family="-apple-system, sans-serif" font-size="12" fill="#534d45">Sun horizon delta (spkcpo vs pxform)</text>
+  <text x="310" y="160" font-family="-apple-system, sans-serif" font-size="12" fill="#534d45">Earth clearance diff: 0.0001°</text>
+  <rect x="310" y="174" width="112" height="18" rx="9" fill="#15803d" fill-opacity="0.12"/>
+  <text x="322" y="186" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#15803d">LIMIT &lt;= 0.30° PASS</text>
+
+  <!-- Card 3 -->
+  <rect x="556" y="54" width="248" height="148" rx="14" fill="#faf7f0" stroke="#e4dccb"/>
+  <text x="574" y="78" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#82796e">NASA MAZARICO 18.6-YR MAP</text>
+  <text x="574" y="118" font-family="Georgia, serif" font-size="34" font-weight="700" fill="#0d6e66">r = 0.9961</text>
+  <text x="574" y="142" font-family="-apple-system, sans-serif" font-size="12" fill="#534d45">19-site south-pole sky simulation</text>
+  <text x="574" y="160" font-family="-apple-system, sans-serif" font-size="12" fill="#534d45">vs Mazarico 120 m long-term map</text>
+  <rect x="574" y="174" width="116" height="18" rx="9" fill="#0d6e66" fill-opacity="0.12"/>
+  <text x="586" y="186" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#0d6e66">LIMIT r &gt; 0.99 PASS</text>
+
+  <!-- Card 4 -->
+  <rect x="820" y="54" width="252" height="148" rx="14" fill="#faf7f0" stroke="#e4dccb"/>
+  <text x="838" y="78" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="700" fill="#82796e">2x48 TORCH SURROGATE</text>
+  <text x="838" y="118" font-family="Georgia, serif" font-size="34" font-weight="700" fill="#d95204">0.3894°</text>
+  <text x="838" y="142" font-family="-apple-system, sans-serif" font-size="12" fill="#534d45">Held-out MAE (vs 1.3453° 360-out)</text>
+  <text x="838" y="160" font-family="-apple-system, sans-serif" font-size="12" fill="#534d45">Off-curated (-86.25, -42): 0.1428°</text>
+  <rect x="838" y="174" width="134" height="18" rx="9" fill="#d95204" fill-opacity="0.12"/>
+  <text x="850" y="186" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" fill="#d95204">872 KB COMPACT DEM</text>
+</svg>

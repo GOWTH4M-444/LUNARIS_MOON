@@ -1,0 +1,45 @@
+name: LUNARIS Repository CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  syntax-and-structure:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check core project layout
+        run: |
+          test -f app.R
+          test -f R/terrain.R
+          test -f R/ephemeris.R
+          test -f R/visibility.R
+          test -f R/score.R
+          test -f R/surrogate.R
+          test -f tests/validation.R
+          test -f data/compressed/south_pole_dem_640m.rds
+          test -f models/skyline_net.pt
+          test -f data/SOURCES.md
+
+      - name: Validate Python helper scripts syntax
+        run: python3 -m py_compile scripts/fetch_data.py
+
+      - name: Validate JavaScript modules syntax
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: |
+          node --check www/hero3d.js
+          node --check www/globe.js
+          node --check www/stars.js
+          node --check www/tour.js
+
+      - name: Verify R parse cleanly across all scripts
+        uses: r-lib/actions/setup-r@v2
+      - run: |
+          Rscript -e 'for (f in c("app.R", list.files("R", full.names = TRUE), list.files("tests", pattern = "\\.R$", full.names = TRUE))) { parse(file = f); cat("[PARSE OK]", f, "\n") }'

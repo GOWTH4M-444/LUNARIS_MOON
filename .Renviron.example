@@ -1,0 +1,5 @@
+# Copy this file to `.Renviron` and point RETICULATE_PYTHON to your virtualenv containing `spiceypy` and `numpy`.
+# Example (Linux/macOS):
+# RETICULATE_PYTHON=/home/username/.virtualenvs/r-spice/bin/python
+# Example (Windows):
+RETICULATE_PYTHON=C:/Users/YOUR_USER/.virtualenvs/r-spice/Scripts/python.exe

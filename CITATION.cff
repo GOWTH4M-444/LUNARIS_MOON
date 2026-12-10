@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: "LUNARIS: Lunar South-Pole Landing-Site Analysis & Ephemeris Studio"
+message: "If you use this software or methodology, please cite the software and its underlying NASA PGDA, NAIF SPICE, and USGS Artemis III archives."
+type: software
+authors:
+  - name: "LUNARIS Contributors"
+license: MIT
+keywords:
+  - lunar-south-pole
+  - planetary-science
+  - r-shiny
+  - threejs
+  - spice-de421
+  - lola-dem
+  - surrogate-modeling
+references:
+  - type: article
+    title: "Illumination conditions of the lunar polar regions using LOLA topography"
+    authors:
+      - family-names: Mazarico
+        given-names: Erwan
+      - family-names: Neumann
+        given-names: Gregory A.
+      - family-names: Smith
+        given-names: David E.
+      - family-names: Zuber
+        given-names: Maria T.
+      - family-names: Torrence
+        given-names: Mark H.
+    journal: Icarus
+    volume: 211
+    year: 2011
