@@ -21,7 +21,10 @@ source("R/visibility.R")
 source("R/score.R")
 source("R/surrogate.R")
 
-# ---- Load Cited Datasets & Trained Surrogate Once at Startup ----
+# Cap terra memory fraction & cache inside constrained Linux cgroups (e.g. 512 MiB containers)
+terra::terraOptions(memfrac = 0.1, memmax = 0.05, progress = 0)
+
+# ---- Load Cited Datasets & Lightweight Trained Surrogate Weights Once at Startup ----
 SCORING_DATA <- load_scoring_data(
   lola_dem_path = "data/lola/LDEM_80S_80MPP_ADJ.TIF",
   lola_slope_path = "data/lola/LDSM_80S_80MPP_ADJ.TIF",
@@ -29,10 +32,11 @@ SCORING_DATA <- load_scoring_data(
   mazarico_earth_path = "data/mazarico/AVGVISIB_75S_120M_201608_EARTH.TIF"
 )
 COMPRESSED_TERRAIN <- load_compressed_terrain("data/compressed/south_pole_dem_640m.rds")
-SURROGATE_BUNDLE <- load_surrogate_model("models/skyline_net.pt")
+SURROGATE_BUNDLE <- load_surrogate_weights("models/skyline_net_weights.rds", fallback_pt_path = "models/skyline_net.pt")
 CURATED_HORIZONS <- readRDS("data/compressed/curated_horizons.rds")
 ARTEMIS_REGIONS <- discover_artemis_regions("data/usgs")
 POLAR_CACHE <- readRDS("www/polar_display_cache.rds")
+invisible(gc(verbose = FALSE))
 
 SHORT_SITE_NAMES <- c(
   de_Gerlache_Rim_2_Top = "de Gerlache Rim 2",

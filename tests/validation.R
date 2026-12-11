@@ -175,4 +175,13 @@ test_that("6. Compressed terrain (<1 MB), 2x48 torch surrogate (~1 deg MAE), and
   mae_gen <- mean(abs(pred_gen$skyline$horizon_deg - exact_gen$skyline$horizon_deg))
   cat(sprintf("[Surrogate] fresh off-curated point (-86.25, -42.0) MAE vs 80 m DEM = %.4f deg\n", mae_gen))
   expect_lt(mae_gen, 1.5)
+
+  # Exported matrix_gelu weight bundle must match torch forward pass identically (< 1e-5 deg)
+  if (file.exists("models/skyline_net_weights.rds")) {
+    wb <- load_surrogate_weights("models/skyline_net_weights.rds")
+    pred_w <- predict_skyline(-86.25, -42.0, comp, wb, curated)
+    max_w_diff <- max(abs(pred_w$skyline$horizon_deg - pred_gen$skyline$horizon_deg))
+    cat(sprintf("[Surrogate] matrix_gelu vs torch max diff = %.3e deg\n", max_w_diff))
+    expect_lt(max_w_diff, 1e-5)
+  }
 })

@@ -2,10 +2,11 @@ FROM rocker/geospatial:4.4.2
 
 ENV DEBIAN_FRONTEND=noninteractive \
     RETICULATE_PYTHON=/opt/venv/bin/python \
-    PORT=7860 \
-    GDAL_CACHEMAX=128 \
-    OMP_NUM_THREADS=2 \
-    OPENBLAS_NUM_THREADS=2
+    PORT=10000 \
+    GDAL_CACHEMAX=24 \
+    OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1 \
+    MALLOC_ARENA_MAX=2
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
@@ -46,6 +47,6 @@ RUN USER_NAME=$(getent passwd 1000 | cut -d: -f1); \
 
 USER 1000
 
-EXPOSE 7860
+EXPOSE 10000
 
-CMD ["Rscript", "-e", "p <- suppressWarnings(as.integer(Sys.getenv('PORT', '7860'))); if (is.na(p) || p <= 0L) p <- 7860L; shiny::runApp('/app', host = '0.0.0.0', port = p)"]
+CMD ["Rscript", "-e", "p <- suppressWarnings(as.integer(Sys.getenv('PORT', '10000'))); if (is.na(p) || p <= 0L) p <- 10000L; shiny::runApp('/app', host = '0.0.0.0', port = p)"]

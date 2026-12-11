@@ -3,9 +3,15 @@
 # torch MLP skyline surrogate, spatial-block evaluation, conformal bounds,
 # and curated rim/summit exact-horizon dispatcher.
 
-suppressPackageStartupMessages({
-  library(torch)
-})
+ensure_torch <- function() {
+  if (!requireNamespace("torch", quietly = TRUE)) {
+    stop("Package 'torch' is required for neural surrogate training or .pt loading.")
+  }
+  if (!("package:torch" %in% search())) {
+    suppressPackageStartupMessages(attachNamespace("torch"))
+  }
+  invisible(TRUE)
+}
 
 #' Build lossless spatial-delta int16 compressed south-pole DEM strictly under 1 MB.
 build_compressed_terrain <- function(dem_path = "data/lola/LDEM_80S_80MPP_ADJ.TIF",
@@ -194,32 +200,40 @@ summarize_site_features <- function(ray_feats) {
 }
 
 #' 2-hidden-layer x 48-unit Ray-Conditioned MLP (in_dim -> 48 -> 48 -> 1).
-skyline_ray_mlp <- nn_module(
-  "SkylineRayMLP",
-  initialize = function(in_dim) {
-    self$fc1 <- nn_linear(in_dim, 48)
-    self$fc2 <- nn_linear(48, 48)
-    self$out <- nn_linear(48, 1)
-    self$act <- nn_gelu()
-  },
-  forward = function(x) {
-    x %>% self$fc1() %>% self$act() %>% self$fc2() %>% self$act() %>% self$out()
-  }
-)
+skyline_ray_mlp <- function(in_dim) {
+  ensure_torch()
+  cls <- torch::nn_module(
+    "SkylineRayMLP",
+    initialize = function(d_in) {
+      self$fc1 <- torch::nn_linear(d_in, 48)
+      self$fc2 <- torch::nn_linear(48, 48)
+      self$out <- torch::nn_linear(48, 1)
+      self$act <- torch::nn_gelu()
+    },
+    forward = function(x) {
+      self$out(self$act(self$fc2(self$act(self$fc1(x)))))
+    }
+  )
+  cls(in_dim)
+}
 
 #' 2-hidden-layer x 48-unit Direct 360-Output MLP (in_dim -> 48 -> 48 -> 360).
-skyline_360_mlp <- nn_module(
-  "Skyline360MLP",
-  initialize = function(in_dim) {
-    self$fc1 <- nn_linear(in_dim, 48)
-    self$fc2 <- nn_linear(48, 48)
-    self$out <- nn_linear(48, 360)
-    self$act <- nn_gelu()
-  },
-  forward = function(x) {
-    x %>% self$fc1() %>% self$act() %>% self$fc2() %>% self$act() %>% self$out()
-  }
-)
+skyline_360_mlp <- function(in_dim) {
+  ensure_torch()
+  cls <- torch::nn_module(
+    "Skyline360MLP",
+    initialize = function(d_in) {
+      self$fc1 <- torch::nn_linear(d_in, 48)
+      self$fc2 <- torch::nn_linear(48, 48)
+      self$out <- torch::nn_linear(48, 360)
+      self$act <- torch::nn_gelu()
+    },
+    forward = function(x) {
+      self$out(self$act(self$fc2(self$act(self$fc1(x)))))
+    }
+  )
+  cls(in_dim)
+}
 
 #' Generate spatially blocked ground-truth 80 m skylines & compressed-terrain features.
 generate_surrogate_dataset <- function(dem_path = "data/lola/LDEM_80S_80MPP_ADJ.TIF",
@@ -298,6 +312,7 @@ train_and_benchmark_surrogate <- function(dataset,
                                           epochs_ray = 55L,
                                           epochs_360 = 180L,
                                           seed = 2026L) {
+  ensure_torch()
   torch_manual_seed(seed)
   set.seed(seed)
 
@@ -494,6 +509,7 @@ load_surrogate_model <- function(model_path = "models/skyline_net.pt") {
   if (!file.exists(model_path)) {
     stop("Trained surrogate model not found: ", model_path)
   }
+  ensure_torch()
   loaded <- torch_load(model_path)
   meta_str <- rawToChar(as.raw(as.integer(loaded$meta$cpu())))
   meta <- jsonlite::fromJSON(meta_str)
@@ -504,7 +520,45 @@ load_surrogate_model <- function(model_path = "models/skyline_net.pt") {
   }
   net$load_state_dict(loaded$state)
   net$eval()
-  list(net = net, meta = meta)
+  list(net = net, meta = meta, backend = "torch")
+}
+
+#' Export trained 2x48 torch weights into a lightweight matrix bundle (zero libtorch at web runtime).
+export_surrogate_weights <- function(model_path = "models/skyline_net.pt",
+                                     out_path = "models/skyline_net_weights.rds") {
+  bundle <- load_surrogate_model(model_path)
+  st <- bundle$net$state_dict()
+  weights <- list(
+    fc1_weight = as.matrix(st[["fc1.weight"]]$cpu()),
+    fc1_bias = as.numeric(st[["fc1.bias"]]$cpu()),
+    fc2_weight = as.matrix(st[["fc2.weight"]]$cpu()),
+    fc2_bias = as.numeric(st[["fc2.bias"]]$cpu()),
+    out_weight = as.matrix(st[["out.weight"]]$cpu()),
+    out_bias = as.numeric(st[["out.bias"]]$cpu())
+  )
+  dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)
+  payload <- list(backend = "matrix_gelu", weights = weights, meta = bundle$meta)
+  saveRDS(payload, out_path, compress = "xz")
+  payload
+}
+
+#' Load lightweight exported weights without attaching libtorch (~170+ MB RAM savings).
+load_surrogate_weights <- function(weights_path = "models/skyline_net_weights.rds",
+                                   fallback_pt_path = "models/skyline_net.pt") {
+  if (file.exists(weights_path)) {
+    return(readRDS(weights_path))
+  }
+  load_surrogate_model(fallback_pt_path)
+}
+
+eval_surrogate_matrix_gelu <- function(x_mat, weights) {
+  # Exact PyTorch nn_gelu(approximate = "none"): z * Phi(z)
+  gelu_exact <- function(z) z * stats::pnorm(z)
+  h1 <- sweep(x_mat %*% t(weights$fc1_weight), 2L, weights$fc1_bias, "+")
+  a1 <- gelu_exact(h1)
+  h2 <- sweep(a1 %*% t(weights$fc2_weight), 2L, weights$fc2_bias, "+")
+  a2 <- gelu_exact(h2)
+  sweep(a2 %*% t(weights$out_weight), 2L, weights$out_bias, "+")
 }
 
 #' Precompute exact 80 m LOLA horizons for curated rim/summit and Artemis III sites.
@@ -566,18 +620,16 @@ predict_skyline <- function(lat_deg,
   xy0 <- comp_latlon_to_xy(lat_deg, lon_deg, comp)
   z0_comp <- bilinear_matrix_interp(comp$mat, comp$ext, comp$res, xy0$x_m[1], xy0$y_m[1])[1]
 
-  if (identical(meta$arch, "ray_conditioned_2x48")) {
-    x_norm <- sweep(sweep(rf, 2, as.numeric(meta$scaler_mean), "-"), 2, as.numeric(meta$scaler_sd), "/")
-    xt <- torch_tensor(x_norm, dtype = torch_float())
-    with_no_grad({
-      pred_deg <- as.numeric(surrogate_bundle$net(xt)$squeeze(2)$cpu())
-    })
+  raw_feats <- if (identical(meta$arch, "ray_conditioned_2x48")) rf else matrix(summarize_site_features(rf), nrow = 1)
+  x_norm <- sweep(sweep(raw_feats, 2, as.numeric(meta$scaler_mean), "-"), 2, as.numeric(meta$scaler_sd), "/")
+  if (identical(surrogate_bundle$backend, "matrix_gelu")) {
+    pred_deg <- as.numeric(eval_surrogate_matrix_gelu(x_norm, surrogate_bundle$weights))
   } else {
-    sf <- matrix(summarize_site_features(rf), nrow = 1)
-    x_norm <- sweep(sweep(sf, 2, as.numeric(meta$scaler_mean), "-"), 2, as.numeric(meta$scaler_sd), "/")
+    ensure_torch()
     xt <- torch_tensor(x_norm, dtype = torch_float())
+    squeeze_dim <- if (identical(meta$arch, "ray_conditioned_2x48")) 2L else 1L
     with_no_grad({
-      pred_deg <- as.numeric(surrogate_bundle$net(xt)$squeeze(1)$cpu())
+      pred_deg <- as.numeric(surrogate_bundle$net(xt)$squeeze(squeeze_dim)$cpu())
     })
   }
 

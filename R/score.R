@@ -126,12 +126,17 @@ score_sites_table <- function(scoring_data,
     return(data.frame())
   }
 
-  # Pre-crop rasters once to the batch bounding box (+ buffer) and cache slope matrix for fast bit-identical lookups
+  # Pre-crop rasters only when batch is dense enough (avoids ~150 MB cache on sparse pole-wide tables)
   work_data <- scoring_data
   slp_cache <- NULL
   vis_batch <- NULL
   elev_batch <- NULL
-  if (nrow(sites_df) >= 4) {
+  if (nrow(sites_df) >= 4L) {
+    vis_batch <- extract_mazarico_bilinear(scoring_data, sites_df$lat_deg, sites_df$lon_deg)
+    xy_dem <- latlon_to_xy(sites_df$lat_deg, sites_df$lon_deg, scoring_data$dem)
+    elev_batch <- terra::extract(scoring_data$dem, cbind(xy_dem$x_m, xy_dem$y_m), method = "bilinear")[, 1]
+  }
+  if (nrow(sites_df) >= 15L && !is.null(scoring_data$slope)) {
     crop_to_sites <- function(r, pad_m) {
       xy <- latlon_to_xy(sites_df$lat_deg, sites_df$lon_deg, r)
       req <- terra::ext(min(xy$x_m) - pad_m, max(xy$x_m) + pad_m, min(xy$y_m) - pad_m, max(xy$y_m) + pad_m)
@@ -139,17 +144,13 @@ score_sites_table <- function(scoring_data,
       if (is.null(ix)) r else terra::crop(r, ix)
     }
     pad_lola <- radius_m * 1.2 + 500
-    pad_maz <- 1000
-    work_data$dem <- crop_to_sites(scoring_data$dem, pad_lola)
-    if (!is.null(scoring_data$slope)) {
-      work_data$slope <- crop_to_sites(scoring_data$slope, pad_lola)
+    slope_crop <- crop_to_sites(scoring_data$slope, pad_lola)
+    if (terra::ncell(slope_crop) <= 2000000) {
+      work_data$slope <- slope_crop
       slp_cache <- prepare_slope_cache(work_data$slope)
+    } else {
+      rm(slope_crop)
     }
-    work_data$maz_sun <- crop_to_sites(scoring_data$maz_sun, pad_maz)
-    work_data$maz_earth <- crop_to_sites(scoring_data$maz_earth, pad_maz)
-    vis_batch <- extract_mazarico_bilinear(work_data, sites_df$lat_deg, sites_df$lon_deg)
-    xy_dem <- latlon_to_xy(sites_df$lat_deg, sites_df$lon_deg, work_data$dem)
-    elev_batch <- terra::extract(work_data$dem, cbind(xy_dem$x_m, xy_dem$y_m), method = "bilinear")[, 1]
   }
 
   rows <- lapply(seq_len(nrow(sites_df)), function(i) {
@@ -176,6 +177,7 @@ score_sites_table <- function(scoring_data,
     }
     r
   })
+  rm(work_data, slp_cache)
   do.call(rbind, rows)
 }
 

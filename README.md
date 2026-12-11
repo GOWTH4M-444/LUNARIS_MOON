@@ -273,7 +273,9 @@ lunar-navigator/
 │   │   └── curated_horizons.rds         # Exact 80 m 360-deg skylines for 11 curated candidate sites
 │   ├── SOURCES.md                       # Complete SHA-256 checksums & cited NASA/NAIF/USGS URLs
 │   └── usgs/                            # Bundled lightweight USGS Artemis III 1 km shapefiles (~1.2 MB)
-├── models/skyline_net.pt                # Trained 2x48 ray-conditioned torch model + conformal q90
+├── models/
+│   ├── skyline_net.pt                   # Trained 2x48 ray-conditioned torch model + conformal q90
+│   └── skyline_net_weights.rds          # 15 KB exported weight matrices (exact GELU parity, zero libtorch RAM)
 ├── scripts/
 │   ├── install_deps.R                   # Installs CRAN geospatial, Shiny, torch & testthat dependencies
 │   ├── fetch_data.py                    # Downloads & SHA-256 verifies raw LOLA, Mazarico, SPICE, LROC
@@ -328,9 +330,9 @@ Rscript -e "shiny::runApp('.', host = '127.0.0.1', port = 3838, launch.browser =
 
 LUNARIS ships with [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), and [`render.yaml`](render.yaml) on top of `rocker/geospatial:4.4.2` (`R` + `terra` + `torch` + `/opt/venv` `spiceypy`), runs safely as non-root `UID 1000`, and fetches/SHA-256 verifies all NASA/NAIF planetary datasets during container build.
 
-- **Hugging Face Spaces (Docker SDK — Recommended Free Tier)**: Create a **Blank Docker** Space (`CPU basic`: `16 GB RAM`, `2 vCPU`, free) listening on default port `7860`, and push the `hf-space` branch (`git push --force <HF_SPACE_URL> hf-space:main`).
-- **Local Docker Run**: `docker build -t lunaris-moon . && docker run --rm -p 7860:7860 lunaris-moon`
-- **Render Blueprint / Web Service**: Connect `GOWTH4M-444/LUNARIS_MOON` (`render.yaml` / `PORT=10000`). *Note:* Render's free `512 MB` RAM limit OOMs when loading `libtorch` + `terra` + `SPICE`; use Render **`Standard` (`2 GB RAM`)** or deploy free on **Hugging Face Spaces (`16 GB RAM`)**.
+- **Render Blueprint / Web Service**: Connect `GOWTH4M-444/LUNARIS_MOON` (`render.yaml` / `PORT=10000`). At web runtime, [app.R](app.R) uses exported `matrix_gelu` weights (`skyline_net_weights.rds`) so startup avoids `libtorch` overhead (`MALLOC_ARENA_MAX=2`, `GDAL_CACHEMAX=24`, `terraOptions(memmax = 0.05)`); use Render **`Standard` (`2 GB RAM`)** if heavy concurrent SPICE + USGS 1 km grid bursts exceed `512 MiB`.
+- **Local Docker Run**: `docker build -t lunaris-moon . && docker run --rm -p 10000:10000 lunaris-moon`
+- **Hugging Face Spaces (Docker SDK)**: Push `hf-space` (`git push --force <HF_SPACE_URL> hf-space:main`) with env `PORT=7860` (`CPU basic`: `16 GB RAM`, `2 vCPU` free).
 
 Open **`http://127.0.0.1:3838`** in your browser — click **`Take Guided Atlas Tour`** from the Overview hero or **`Demo Tour`** inside `I · Terrain & Atlas` to walk through the 3D Moon, active sanctuary spotlight, USGS 1 km grid scorer, and DE421 mission window workbench.
 
