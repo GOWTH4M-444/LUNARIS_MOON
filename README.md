@@ -324,13 +324,13 @@ Rscript -e "testthat::test_file('tests/validation.R', reporter = 'progress', sto
 Rscript -e "shiny::runApp('.', host = '127.0.0.1', port = 3838, launch.browser = TRUE)"
 ```
 
-### 4 · Cloud Deployment (`Docker` / `Render` / `Hugging Face Spaces`)
+### 4 · Cloud Deployment (`Hugging Face Spaces` / `Docker` / `Render`)
 
-LUNARIS ships with [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), and [`render.yaml`](render.yaml) on top of `rocker/geospatial:4.4.2` (`R` + `terra` + `torch` + `/opt/venv` `spiceypy`) and fetches/SHA-256 verifies all NASA/NAIF planetary datasets during container build.
+LUNARIS ships with [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), and [`render.yaml`](render.yaml) on top of `rocker/geospatial:4.4.2` (`R` + `terra` + `torch` + `/opt/venv` `spiceypy`), runs safely as non-root `UID 1000`, and fetches/SHA-256 verifies all NASA/NAIF planetary datasets during container build.
 
-- **Render Blueprint / Docker Web Service**: Connect `GOWTH4M-444/LUNARIS_MOON` and select `render.yaml` (configured for Render's `free` tier with `GDAL_CACHEMAX=32` / single-thread limits; upgrade to `Standard` `2 GB RAM` if heavy grid scoring hits the `512 MB` free RAM ceiling).
-- **Local Docker Run**: `docker build -t lunaris-moon . && docker run --rm -p 10000:10000 lunaris-moon`
-- **Hugging Face Spaces (Docker SDK)**: Create a Docker Space from this repo (`app_port: 10000` or env `PORT=7860`), which includes 16 GB RAM free.
+- **Hugging Face Spaces (Docker SDK — Recommended Free Tier)**: Create a **Blank Docker** Space (`CPU basic`: `16 GB RAM`, `2 vCPU`, free) listening on default port `7860`, and push the `hf-space` branch (`git push --force <HF_SPACE_URL> hf-space:main`).
+- **Local Docker Run**: `docker build -t lunaris-moon . && docker run --rm -p 7860:7860 lunaris-moon`
+- **Render Blueprint / Web Service**: Connect `GOWTH4M-444/LUNARIS_MOON` (`render.yaml` / `PORT=10000`). *Note:* Render's free `512 MB` RAM limit OOMs when loading `libtorch` + `terra` + `SPICE`; use Render **`Standard` (`2 GB RAM`)** or deploy free on **Hugging Face Spaces (`16 GB RAM`)**.
 
 Open **`http://127.0.0.1:3838`** in your browser — click **`Take Guided Atlas Tour`** from the Overview hero or **`Demo Tour`** inside `I · Terrain & Atlas` to walk through the 3D Moon, active sanctuary spotlight, USGS 1 km grid scorer, and DE421 mission window workbench.
 

@@ -2,10 +2,10 @@ FROM rocker/geospatial:4.4.2
 
 ENV DEBIAN_FRONTEND=noninteractive \
     RETICULATE_PYTHON=/opt/venv/bin/python \
-    PORT=10000 \
-    GDAL_CACHEMAX=32 \
-    OMP_NUM_THREADS=1 \
-    OPENBLAS_NUM_THREADS=1
+    PORT=7860 \
+    GDAL_CACHEMAX=128 \
+    OMP_NUM_THREADS=2 \
+    OPENBLAS_NUM_THREADS=2
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
@@ -37,6 +37,15 @@ RUN for attempt in 1 2 3; do \
       /opt/venv/bin/python scripts/fetch_data.py && exit 0 || sleep 5; \
     done; exit 1
 
-EXPOSE 10000
+# 5. Non-root UID 1000 ownership for Hugging Face Spaces Docker SDK compatibility
+RUN USER_NAME=$(getent passwd 1000 | cut -d: -f1); \
+    if [ -z "$USER_NAME" ]; then useradd -m -u 1000 appuser; USER_NAME=appuser; fi; \
+    HOME_DIR=$(getent passwd 1000 | cut -d: -f6); \
+    mkdir -p "$HOME_DIR" /app; \
+    chown -R 1000:1000 /app /opt/venv "$HOME_DIR"
 
-CMD ["Rscript", "-e", "p <- suppressWarnings(as.integer(Sys.getenv('PORT', '10000'))); if (is.na(p) || p <= 0L) p <- 10000L; shiny::runApp('/app', host = '0.0.0.0', port = p)"]
+USER 1000
+
+EXPOSE 7860
+
+CMD ["Rscript", "-e", "p <- suppressWarnings(as.integer(Sys.getenv('PORT', '7860'))); if (is.na(p) || p <= 0L) p <- 7860L; shiny::runApp('/app', host = '0.0.0.0', port = p)"]
