@@ -2,11 +2,18 @@ services:
   - type: web
     name: lunaris-moon
     runtime: docker
-    plan: standard
+    plan: free
     dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /
     envVars:
       - key: PORT
         value: "10000"
       - key: RETICULATE_PYTHON
         value: /opt/venv/bin/python
+      - key: GDAL_CACHEMAX
+        value: "32"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"

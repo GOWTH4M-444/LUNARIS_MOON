@@ -2,7 +2,10 @@ FROM rocker/geospatial:4.4.2
 
 ENV DEBIAN_FRONTEND=noninteractive \
     RETICULATE_PYTHON=/opt/venv/bin/python \
-    PORT=10000
+    PORT=10000 \
+    GDAL_CACHEMAX=32 \
+    OMP_NUM_THREADS=1 \
+    OPENBLAS_NUM_THREADS=1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \

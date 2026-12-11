@@ -328,7 +328,7 @@ Rscript -e "shiny::runApp('.', host = '127.0.0.1', port = 3838, launch.browser =
 
 LUNARIS ships with [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), and [`render.yaml`](render.yaml) on top of `rocker/geospatial:4.4.2` (`R` + `terra` + `torch` + `/opt/venv` `spiceypy`) and fetches/SHA-256 verifies all NASA/NAIF planetary datasets during container build.
 
-- **Render Blueprint / Docker Web Service**: Connect `GOWTH4M-444/LUNARIS_MOON` and select `render.yaml` (uses `Standard` tier with `2 GB RAM`, because `libtorch` + `LOLA` + `SPICE` exceeds Render's 512 MB Free tier).
+- **Render Blueprint / Docker Web Service**: Connect `GOWTH4M-444/LUNARIS_MOON` and select `render.yaml` (configured for Render's `free` tier with `GDAL_CACHEMAX=32` / single-thread limits; upgrade to `Standard` `2 GB RAM` if heavy grid scoring hits the `512 MB` free RAM ceiling).
 - **Local Docker Run**: `docker build -t lunaris-moon . && docker run --rm -p 10000:10000 lunaris-moon`
 - **Hugging Face Spaces (Docker SDK)**: Create a Docker Space from this repo (`app_port: 10000` or env `PORT=7860`), which includes 16 GB RAM free.
 
