@@ -194,6 +194,10 @@
     document.querySelectorAll(".view-pane").forEach(function (p) {
       p.classList.toggle("active", p.id === "view_" + view);
     });
+    const targetPane = document.getElementById("view_" + view);
+    if (targetPane && window.jQuery) {
+      window.jQuery(targetPane).trigger("shown");
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
     setTimeout(updateNavSlider, 20);
     setTimeout(ensureStarLoop, 30);
@@ -260,6 +264,18 @@
       if (isOverviewActive()) resizeStarCanvas();
       updateNavSlider();
     });
+    if (window.jQuery) {
+      window.jQuery(document).on("shiny:connected", function () {
+        const activePane = document.querySelector(".view-pane.active");
+        if (activePane) {
+          window.jQuery(activePane).trigger("shown");
+          const activeId = activePane.id.replace(/^view_/, "");
+          if (activeId && window.Shiny && typeof Shiny.setInputValue === "function") {
+            Shiny.setInputValue("active_view", activeId, { priority: "event" });
+          }
+        }
+      });
+    }
   }
 
   document.addEventListener("DOMContentLoaded", function () {

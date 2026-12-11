@@ -249,7 +249,7 @@ ui <- fluidPage(
         $('.seg-switch .seg-btn').removeClass('active');
         $(this).addClass('active');
         $('.dossier-pane').removeClass('active');
-        $('#dossier_tab_' + tab).addClass('active');
+        $('#dossier_tab_' + tab).addClass('active').trigger('shown');
         if (tab === 'region') {
           setTimeout(function() { window.dispatchEvent(new Event('resize')); }, 50);
         }
@@ -951,44 +951,48 @@ server <- function(input, output, session) {
                                   hor_mode = "auto",
                                   d_mode = "center") {
     req(start_d, is.finite(dur_d))
-    lat_v <- active_coord$lat_deg
-    lon_v <- active_coord$lon_deg
-    start_str <- paste0(format(as.Date(start_d), "%Y-%m-%d"), "T00:00:00")
-    end_dt <- as.POSIXct(start_str, tz = "UTC") + as.numeric(dur_d) * 86400
-    end_str <- format(end_dt, "%Y-%m-%dT%H:%M:%S", tz = "UTC")
+    tryCatch({
+      lat_v <- active_coord$lat_deg
+      lon_v <- active_coord$lon_deg
+      start_str <- paste0(format(as.Date(start_d), "%Y-%m-%d"), "T00:00:00")
+      end_dt <- as.POSIXct(start_str, tz = "UTC") + as.numeric(dur_d) * 86400
+      end_str <- format(end_dt, "%Y-%m-%dT%H:%M:%S", tz = "UTC")
 
-    if (identical(hor_mode, "exact")) {
-      hor <- compute_horizon(
-        SCORING_DATA$dem, lat_deg = lat_v, lon_deg = lon_v,
-        radius_km = 150, observer_height_m = mast_m
-      )
-      hor$source <- "exact_80m"
-      hor$skyline$uncertainty_q90_deg <- 0.0
-    } else {
-      hor <- predict_skyline(
+      if (identical(hor_mode, "exact")) {
+        hor <- compute_horizon(
+          SCORING_DATA$dem, lat_deg = lat_v, lon_deg = lon_v,
+          radius_km = 150, observer_height_m = mast_m
+        )
+        hor$source <- "exact_80m"
+        hor$skyline$uncertainty_q90_deg <- 0.0
+      } else {
+        hor <- predict_skyline(
+          lat_deg = lat_v, lon_deg = lon_v,
+          comp = COMPRESSED_TERRAIN,
+          surrogate_bundle = SURROGATE_BUNDLE,
+          curated_records = CURATED_HORIZONS,
+          observer_height_m = mast_m
+        )
+      }
+
+      eph <- get_hourly_ephemeris(
         lat_deg = lat_v, lon_deg = lon_v,
-        comp = COMPRESSED_TERRAIN,
-        surrogate_bundle = SURROGATE_BUNDLE,
-        curated_records = CURATED_HORIZONS,
-        observer_height_m = mast_m
+        start_utc = start_str, end_utc = end_str,
+        step_hours = 1, observer_elev_m = hor$ground_elev_m + mast_m
       )
-    }
+      vis <- evaluate_visibility(eph, hor, disk_mode = d_mode)
 
-    eph <- get_hourly_ephemeris(
-      lat_deg = lat_v, lon_deg = lon_v,
-      start_utc = start_str, end_utc = end_str,
-      step_hours = 1, observer_elev_m = hor$ground_elev_m + mast_m
-    )
-    vis <- evaluate_visibility(eph, hor, disk_mode = d_mode)
+      session$sendCustomMessage("globe_set_ephem_vectors", list(
+        sun_lat = 0,
+        sun_lon = eph$sun_az_deg[1] - 180,
+        earth_lat = 0,
+        earth_lon = 0
+      ))
 
-    session$sendCustomMessage("globe_set_ephem_vectors", list(
-      sun_lat = 0,
-      sun_lon = eph$sun_az_deg[1] - 180,
-      earth_lat = 0,
-      earth_lon = 0
-    ))
-
-    timing_bundle(list(horizon = hor, ephemeris = eph, visibility = vis))
+      timing_bundle(list(horizon = hor, ephemeris = eph, visibility = vis))
+    }, error = function(e) {
+      showNotification(paste("Ephemeris timing warning:", conditionMessage(e)), type = "warning")
+    })
   }
 
   observe({
@@ -1084,9 +1088,11 @@ server <- function(input, output, session) {
     max_blk_txt <- if (!is.null(tb)) sprintf("%.0f h", tb$visibility$summary$max_continuous_blackout_hr) else "..."
     hor_src <- if (!is.null(tb)) tb$horizon$source else "pending"
 
+    fmt_n <- function(val, fmt) if (length(val) == 1L && is.finite(val)) sprintf(fmt, val) else "—"
     r_ring <- 24
     circ <- 2 * pi * r_ring
-    dash_fill <- circ * (min(max(sc$score_S, 0), 100) / 100)
+    s_safe <- if (is.finite(sc$score_S)) min(max(sc$score_S, 0), 100) else 0
+    dash_fill <- circ * (s_safe / 100)
     gauge_svg <- HTML(sprintf(
       '<svg width="58" height="58" viewBox="0 0 58 58">
          <circle cx="29" cy="29" r="%d" fill="none" stroke="#e4dccb" stroke-width="5"/>
@@ -1106,7 +1112,7 @@ server <- function(input, output, session) {
         div(
           class = "score-ring-wrap",
           gauge_svg,
-          div(class = "score-ring-num", sprintf("%.0f", sc$score_S))
+          div(class = "score-ring-num", fmt_n(sc$score_S, "%.0f"))
         )
       ),
       div(
@@ -1115,24 +1121,24 @@ server <- function(input, output, session) {
           class = "dossier-metric-tile",
           div(class = "dossier-metric-lbl", "Position"),
           div(class = "dossier-metric-val", style = "font-size:13px;", sprintf("%.3f° S", abs(sc$lat_deg))),
-          div(style = "font-size:10px; color:#534d45;", sprintf("%.2f° E · %.0f m", sc$lon_deg, sc$elev_m))
+          div(style = "font-size:10px; color:#534d45;", sprintf("%.2f° E · %s m", sc$lon_deg, fmt_n(sc$elev_m, "%.0f")))
         ),
         div(
           class = "dossier-metric-tile",
           div(class = "dossier-metric-lbl", "Flat Ground"),
-          div(class = "dossier-metric-val", sprintf("%.1f%%", sc$c1_flat_pct)),
-          div(style = "font-size:10px; color:#534d45;", sprintf("mean %.1f° (%d px)", sc$mean_slope_deg, sc$n_slope_pixels))
+          div(class = "dossier-metric-val", fmt_n(sc$c1_flat_pct, "%.1f%%")),
+          div(style = "font-size:10px; color:#534d45;", sprintf("mean %s° (%d px)", fmt_n(sc$mean_slope_deg, "%.1f"), sc$n_slope_pixels))
         ),
         div(
           class = "dossier-metric-tile",
           div(class = "dossier-metric-lbl", "Sunlight Avg"),
-          div(class = "dossier-metric-val", style = "color:#d95204;", sprintf("%.1f%%", sc$c2_sun_pct)),
+          div(class = "dossier-metric-val", style = "color:#d95204;", fmt_n(sc$c2_sun_pct, "%.1f%%")),
           div(style = "font-size:10px; color:#534d45;", "18.6-yr bilinear")
         ),
         div(
           class = "dossier-metric-tile",
           div(class = "dossier-metric-lbl", "Earth Link"),
-          div(class = "dossier-metric-val", style = "color:#0d6e66;", sprintf("%.1f%%", sc$c3_earth_pct)),
+          div(class = "dossier-metric-val", style = "color:#0d6e66;", fmt_n(sc$c3_earth_pct, "%.1f%%")),
           div(style = "font-size:10px; color:#534d45;", "18.6-yr bilinear")
         ),
         div(
@@ -1151,8 +1157,8 @@ server <- function(input, output, session) {
       div(
         class = "geomorphic-brief-box",
         strong(active_coord$label),
-        sprintf(" achieves an absolute composite score of %.2f / 100 under weights (%.1f, %.1f, %.1f) at %.0f° slope limit. Within 1 km, %.1f%% of 80 m LOLA pixels lie below %.0f° (median %.2f°). Horizon timing uses %s.",
-                sc$score_S, sc$w1, sc$w2, sc$w3, sc$theta_max_deg, sc$c1_flat_pct, sc$theta_max_deg, sc$median_slope_deg, hor_src)
+        sprintf(" achieves an absolute composite score of %s / 100 under weights (%.1f, %.1f, %.1f) at %.0f° slope limit. Within 1 km, %s of 80 m LOLA pixels lie below %.0f° (median %s°). Horizon timing uses %s.",
+                fmt_n(sc$score_S, "%.2f"), sc$w1, sc$w2, sc$w3, sc$theta_max_deg, fmt_n(sc$c1_flat_pct, "%.1f%%"), sc$theta_max_deg, fmt_n(sc$median_slope_deg, "%.2f"), hor_src)
       )
     )
   })
@@ -1528,6 +1534,15 @@ server <- function(input, output, session) {
       utils::write.csv(tb$visibility$hourly, file, row.names = FALSE)
     }
   )
+
+  # Ensure View I inspector panels & chips render proactively even when switching from Overview
+  for (out_id in c(
+    "header_coord_pill", "where_colorbar_ui", "ephemeris_ticker_ui",
+    "spotlight_body_ui", "where_region_summary_ui", "site_comparison_ui",
+    "where_timing_sparkline", "synced_target_chip_ephem", "synced_target_chip_valid"
+  )) {
+    outputOptions(output, out_id, suspendWhenHidden = FALSE)
+  }
 }
 
 shinyApp(ui, server)

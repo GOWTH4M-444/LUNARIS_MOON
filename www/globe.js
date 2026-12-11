@@ -184,7 +184,7 @@
             lon_deg: rec.lon_deg,
             is_historical: Boolean(rec.is_historical),
             nonce: Date.now()
-          });
+          }, { priority: "event" });
         }
       });
       btn.addEventListener("dblclick", function (ev) {
@@ -195,7 +195,7 @@
             lat_deg: rec.lat_deg,
             lon_deg: rec.lon_deg,
             nonce: Date.now()
-          });
+          }, { priority: "event" });
         }
       });
       pinLayerEl.appendChild(btn);
@@ -482,7 +482,7 @@
             lat_deg: Number(latDeg.toFixed(5)),
             lon_deg: Number(lonDeg.toFixed(5)),
             nonce: Date.now()
-          });
+          }, { priority: "event" });
         }
       }
     });
@@ -573,9 +573,12 @@
     Shiny.addCustomMessageHandler("globe_set_sites", function (sites) {
       initGlobe();
       if (!isInitialized || !markerGroup) return;
+      if (!Array.isArray(sites)) return;
+      const sig = sites.map(function (s) { return s.site_id + ":" + (s.is_historical ? "1" : "0"); }).join("|");
+      if (sig === pinRecords._sig) return;
       clearGroup(markerGroup);
       pinRecords = [];
-      if (!Array.isArray(sites)) return;
+      pinRecords._sig = sig;
 
       sites.forEach(function (s) {
         const col = s.is_historical ? 0x18181b : 0xea580c;

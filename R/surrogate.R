@@ -128,8 +128,18 @@ extract_ray_features <- function(comp, lat_deg, lon_deg, radius_km = 150, observ
   sin_mat <- matrix(sin_psi, nrow = n_az, ncol = length(s_m), byrow = TRUE)
   el_mat <- atan2(r_mat * cos_mat - r0, r_mat * sin_mat) * 180 / pi
 
+  safe_row_max <- function(mat, fallback = 0.0) {
+    v <- apply(mat, 1, function(r) {
+      ok <- r[is.finite(r)]
+      if (length(ok) == 0L) NA_real_ else max(ok)
+    })
+    bad <- !is.finite(v)
+    if (any(bad)) v[bad] <- if (length(fallback) == 1L) fallback else fallback[bad]
+    v
+  }
+
   # Overall compressed horizon per ray & neighbor smoothing/envelopes
-  h_comp <- apply(el_mat, 1, max, na.rm = TRUE)
+  h_comp <- safe_row_max(el_mat, fallback = 0.0)
   idx_shift <- function(v, k) v[((seq_along(v) - 1L + k) %% length(v)) + 1L]
   h_p1 <- idx_shift(h_comp, 1L)
   h_m1 <- idx_shift(h_comp, -1L)
@@ -143,16 +153,19 @@ extract_ray_features <- function(comp, lat_deg, lon_deg, radius_km = 150, observ
   band_feats <- matrix(0, nrow = n_az, ncol = length(band_edges) - 1L)
   for (b in seq_len(length(band_edges) - 1L)) {
     cols_b <- which(s_m > band_edges[b] & s_m <= band_edges[b + 1L])
-    band_feats[, b] <- apply(el_mat[, cols_b, drop = FALSE], 1, max, na.rm = TRUE)
+    band_feats[, b] <- safe_row_max(el_mat[, cols_b, drop = FALSE], fallback = h_comp)
   }
 
   # Near-field local compressed slope & curvature cues along ray (steps 1, 2, 4 -> 320m, 640m, 1280m)
-  slope_320 <- (z_mat[, 1] - z0) / 320.0
-  slope_640 <- (z_mat[, 2] - z0) / 640.0
-  slope_1280 <- (z_mat[, 4] - z0) / 1280.0
+  clean_num <- function(x) ifelse(is.finite(x), x, 0.0)
+  slope_320 <- clean_num((z_mat[, 1] - z0) / 320.0)
+  slope_640 <- clean_num((z_mat[, 2] - z0) / 640.0)
+  slope_1280 <- clean_num((z_mat[, 4] - z0) / 1280.0)
   z_near_ring <- z_mat[, 1:6] # up to ~1.9 km
-  local_relief_sd <- rep(stats::sd(as.numeric(z_near_ring), na.rm = TRUE), n_az)
-  local_curv <- rep(mean(as.numeric(z_mat[, 2]), na.rm = TRUE) - z0, n_az)
+  rel_sd <- stats::sd(as.numeric(z_near_ring), na.rm = TRUE)
+  curv_val <- mean(as.numeric(z_mat[, 2]), na.rm = TRUE) - z0
+  local_relief_sd <- rep(clean_num(rel_sd), n_az)
+  local_curv <- rep(clean_num(curv_val), n_az)
 
   feats <- cbind(
     h_comp = h_comp,

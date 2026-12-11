@@ -63,10 +63,22 @@ get_moon_geog_crs <- function(dem) {
 }
 
 #' Convert lunar (lat_deg, lon_deg) to raster projected (x_m, y_m).
-latlon_to_xy <- function(lat_deg, lon_deg, dem) {
+latlon_to_xy <- function(lat_deg, lon_deg, dem, stere_params = NULL) {
   stopifnot(length(lat_deg) == length(lon_deg), all(is.finite(lat_deg)), all(is.finite(lon_deg)))
   if (any(lat_deg < -90 | lat_deg > 90)) {
     stop("lat_deg must lie within [-90, 90].")
+  }
+  if (!is.null(stere_params)) {
+    p <- stere_params
+    fast_south <- p$is_stere &&
+      is.finite(p$lat_0) && abs(p$lat_0 + 90) < 1e-9 &&
+      abs(p$lon_0) < 1e-9 && abs(p$x_0) < 1e-9 && abs(p$y_0) < 1e-9
+    if (fast_south) {
+      phi <- lat_deg * pi / 180
+      lam <- normalize_lon_180(lon_deg) * pi / 180
+      rho <- 2 * p$moon_radius_m * p$k_0 * cos(phi) / (1 - sin(phi))
+      return(data.frame(x_m = rho * sin(lam), y_m = rho * cos(lam)))
+    }
   }
   pts <- terra::vect(
     cbind(lon = normalize_lon_180(lon_deg), lat = lat_deg),
@@ -79,9 +91,9 @@ latlon_to_xy <- function(lat_deg, lon_deg, dem) {
 }
 
 #' Convert raster projected (x_m, y_m) to lunar (lat_deg, lon_deg).
-xy_to_latlon <- function(x_m, y_m, dem) {
+xy_to_latlon <- function(x_m, y_m, dem, stere_params = NULL) {
   stopifnot(length(x_m) == length(y_m), all(is.finite(x_m)), all(is.finite(y_m)))
-  p <- get_stereographic_params(dem)
+  p <- if (is.null(stere_params)) get_stereographic_params(dem) else stere_params
   fast_south <- p$is_stere &&
     is.finite(p$lat_0) && abs(p$lat_0 + 90) < 1e-9 &&
     abs(p$lon_0) < 1e-9 && abs(p$x_0) < 1e-9 && abs(p$y_0) < 1e-9
@@ -101,8 +113,8 @@ xy_to_latlon <- function(x_m, y_m, dem) {
 }
 
 #' Conformal Polar Stereographic map scale factor k(lat) for a raster.
-polar_scale_factor <- function(lat_deg, dem) {
-  p <- get_stereographic_params(dem)
+polar_scale_factor <- function(lat_deg, dem, stere_params = NULL) {
+  p <- if (is.null(stere_params)) get_stereographic_params(dem) else stere_params
   if (!p$is_stere || !is.finite(p$lat_0) || abs(abs(p$lat_0) - 90) > 1e-6) {
     return(rep(1, length(lat_deg)))
   }
@@ -204,11 +216,12 @@ prepare_slope_cache <- function(rast_obj) {
 #' 8-neighbor Horn slope from the DEM. Optional slope_cache accelerates batch queries.
 compute_local_slope <- function(dem, lat_deg, lon_deg, radius_m = 1000, slope_raster = NULL, slope_cache = NULL) {
   stopifnot(length(lat_deg) == 1, length(lon_deg) == 1, radius_m > 0)
-  r_moon <- get_moon_radius_m(dem)
-  xy0 <- latlon_to_xy(lat_deg, lon_deg, dem)
+  st <- if (!is.null(slope_cache) && !is.null(slope_cache$stere)) slope_cache$stere else NULL
+  r_moon <- if (!is.null(st)) st$moon_radius_m else get_moon_radius_m(dem)
+  xy0 <- latlon_to_xy(lat_deg, lon_deg, dem, stere_params = st)
   x0 <- xy0$x_m[1]
   y0 <- xy0$y_m[1]
-  k0 <- polar_scale_factor(lat_deg, dem)
+  k0 <- polar_scale_factor(lat_deg, dem, stere_params = st)
 
   if (!is.null(slope_cache)) {
     dx <- slope_cache$res[1]; dy <- slope_cache$res[2]
@@ -263,7 +276,7 @@ compute_local_slope <- function(dem, lat_deg, lon_deg, radius_m = 1000, slope_ra
   }
 
   # Filter strictly by true spherical surface arc distance from (lat_deg, lon_deg)
-  ll_cells <- xy_to_latlon(df$x, df$y, target_rast)
+  ll_cells <- xy_to_latlon(df$x, df$y, target_rast, stere_params = st)
   tri0 <- moon_surface_triad(lat_deg, lon_deg)$U
   phi <- ll_cells$lat_deg * pi / 180
   lam <- ll_cells$lon_deg * pi / 180
