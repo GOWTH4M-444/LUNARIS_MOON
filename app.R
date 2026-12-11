@@ -542,8 +542,8 @@ ui <- fluidPage(
             class = "dossier-pane",
             fluidRow(
               column(6, selectInput("artemis_region", NULL,
-                                    choices = setNames(ARTEMIS_REGIONS$region_id, ARTEMIS_REGIONS$region),
-                                    selected = "Mons_Mouton")),
+                                    choices = if (nrow(ARTEMIS_REGIONS) > 0) setNames(ARTEMIS_REGIONS$region_id, ARTEMIS_REGIONS$region) else c("No USGS grids found" = ""),
+                                    selected = if (nrow(ARTEMIS_REGIONS) > 0 && "Mons_Mouton" %in% ARTEMIS_REGIONS$region_id) "Mons_Mouton" else NULL)),
               column(6, actionButton("btn_score_region", "Score 1 km Grid", class = "btn-luxury-primary", style = "padding:6px 12px; font-size:11.5px; width:100%;"))
             ),
             uiOutput("where_region_summary_ui"),
@@ -1163,6 +1163,10 @@ server <- function(input, output, session) {
   })
 
   observeEvent(input$btn_score_region, {
+    if (nrow(ARTEMIS_REGIONS) == 0 || !nzchar(input$artemis_region)) {
+      showNotification("No USGS 1 km shapefiles detected under data/usgs/.", type = "warning")
+      return()
+    }
     shp_row <- ARTEMIS_REGIONS[ARTEMIS_REGIONS$region_id == input$artemis_region, ]
     if (nrow(shp_row) != 1) return()
     withProgress(message = paste("Scoring 1 km grid for", shp_row$region), value = 0.3, {

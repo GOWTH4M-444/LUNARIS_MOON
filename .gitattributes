@@ -5,8 +5,13 @@
 *.css text eol=lf
 *.md text eol=lf
 *.yml text eol=lf
+*.yaml text eol=lf
+Dockerfile text eol=lf
 *.svg text eol=lf
 *.png binary
 *.jpg binary
 *.rds binary
 *.pt binary
+*.shp binary
+*.dbf binary
+*.shx binary

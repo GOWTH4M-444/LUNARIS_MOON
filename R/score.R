@@ -214,7 +214,7 @@ score_site_sensitivity <- function(scoring_data,
 discover_artemis_regions <- function(usgs_dir = "data/usgs") {
   shps <- list.files(usgs_dir, pattern = "1km.*\\.shp$", recursive = TRUE, full.names = TRUE)
   if (length(shps) == 0) {
-    return(data.frame(region = character(0), shp_path = character(0), stringsAsFactors = FALSE))
+    return(data.frame(region = character(0), region_id = character(0), shp_path = character(0), stringsAsFactors = FALSE))
   }
   reg_names <- sub("_PolarLGRS.*$|_LGRS.*$", "", basename(shps))
   data.frame(

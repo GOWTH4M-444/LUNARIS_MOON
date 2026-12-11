@@ -16,11 +16,16 @@ data/spice/*.bpc
 data/spice/*.tf
 data/spice/*.tpc
 data/spice/*.tls
-data/usgs/*.zip
-data/usgs/*/
+# Exclude bulky raw USGS archives (10 m / 100 m grids & zips); track lightweight 1 km grids (~1.2 MB)
+data/usgs/*
+!data/usgs/Publication_Data_Release_LGRS3.xml
+!data/usgs/*/
+data/usgs/*/*
+!data/usgs/*/*/
+data/usgs/*/*/*
+!data/usgs/*/*/*1km*
 !data/compressed/
 !data/SOURCES.md
-!data/usgs/Publication_Data_Release_LGRS3.xml
 
 # OS / Python / IDE caches
 __pycache__/

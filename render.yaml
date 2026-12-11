@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: lunaris-moon
+    runtime: docker
+    plan: standard
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: RETICULATE_PYTHON
+        value: /opt/venv/bin/python

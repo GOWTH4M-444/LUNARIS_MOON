@@ -250,6 +250,8 @@ Ray-casting full <code>80 m</code> LOLA GeoTIFFs out to <code>150 km</code> acro
 ```text
 lunar-navigator/
 ├── app.R                                # Main LUNARIS R Shiny UI & decoupled reactive server
+├── Dockerfile                           # Reproducible R 4.4.2 + LibTorch + SPICE cloud image
+├── render.yaml                          # Render Blueprint (Docker runtime, Standard >= 2 GB RAM)
 ├── R/
 │   ├── terrain.R                        # Stereographic projection, LOLA 1 km slope, 150 km 360° skyline
 │   ├── ephemeris.R                      # Batched spiceypy DE421 topocentric + IAU 2015 rotation check
@@ -270,7 +272,7 @@ lunar-navigator/
 │   │   ├── south_pole_dem_640m.rds      # 872.33 KB spatial-delta quantized lunar south-pole DEM
 │   │   └── curated_horizons.rds         # Exact 80 m 360-deg skylines for 11 curated candidate sites
 │   ├── SOURCES.md                       # Complete SHA-256 checksums & cited NASA/NAIF/USGS URLs
-│   └── usgs/Publication_Data_Release_LGRS3.xml
+│   └── usgs/                            # Bundled lightweight USGS Artemis III 1 km shapefiles (~1.2 MB)
 ├── models/skyline_net.pt                # Trained 2x48 ray-conditioned torch model + conformal q90
 ├── scripts/
 │   ├── install_deps.R                   # Installs CRAN geospatial, Shiny, torch & testthat dependencies
@@ -292,8 +294,8 @@ lunar-navigator/
 ### 1 · Clone & Configure Python SPICE (`spiceypy`)
 
 ```bash
-git clone https://github.com/<your-username>/lunaris-lunar-navigator.git
-cd lunaris-lunar-navigator
+git clone https://github.com/GOWTH4M-444/LUNARIS_MOON.git
+cd LUNARIS_MOON
 
 python -m venv .venv
 # Windows: .venv\Scripts\activate  |  Linux/macOS: source .venv/bin/activate
@@ -313,7 +315,7 @@ Rscript scripts/install_deps.R
 python scripts/fetch_data.py
 ```
 
-*(Optionally retrieve the 8 official USGS Artemis III candidate region shapefiles from USGS ScienceBase item `671a6fa8d34efed5620f89f8` and extract into `data/usgs/<Region_Name>/`.)*
+*(Lightweight `1 km` USGS Artemis III candidate region shapefiles are already bundled in Git under `data/usgs/`. Optionally retrieve full `100 m` / `10 m` shapefiles from USGS ScienceBase item `671a6fa8d34efed5620f89f8`.)*
 
 ### 3 · Run All 31 Scientific Validation Checks & Launch App
 
@@ -321,6 +323,14 @@ python scripts/fetch_data.py
 Rscript -e "testthat::test_file('tests/validation.R', reporter = 'progress', stop_on_failure = TRUE)"
 Rscript -e "shiny::runApp('.', host = '127.0.0.1', port = 3838, launch.browser = TRUE)"
 ```
+
+### 4 · Cloud Deployment (`Docker` / `Render` / `Hugging Face Spaces`)
+
+LUNARIS ships with [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), and [`render.yaml`](render.yaml) on top of `rocker/geospatial:4.4.2` (`R` + `terra` + `torch` + `/opt/venv` `spiceypy`) and fetches/SHA-256 verifies all NASA/NAIF planetary datasets during container build.
+
+- **Render Blueprint / Docker Web Service**: Connect `GOWTH4M-444/LUNARIS_MOON` and select `render.yaml` (uses `Standard` tier with `2 GB RAM`, because `libtorch` + `LOLA` + `SPICE` exceeds Render's 512 MB Free tier).
+- **Local Docker Run**: `docker build -t lunaris-moon . && docker run --rm -p 10000:10000 lunaris-moon`
+- **Hugging Face Spaces (Docker SDK)**: Create a Docker Space from this repo (`app_port: 10000` or env `PORT=7860`), which includes 16 GB RAM free.
 
 Open **`http://127.0.0.1:3838`** in your browser — click **`Take Guided Atlas Tour`** from the Overview hero or **`Demo Tour`** inside `I · Terrain & Atlas` to walk through the 3D Moon, active sanctuary spotlight, USGS 1 km grid scorer, and DE421 mission window workbench.
 
